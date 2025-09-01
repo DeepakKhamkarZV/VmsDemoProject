@@ -207,36 +207,298 @@ class AdminDashboard extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.symmetric(vertical: 6),
       elevation: 3,
-      child: ListTile(
-        leading: CircleAvatar(
-          radius: 30,
-          backgroundColor: Colors.grey.shade200,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(30),
-            child: CachedNetworkImage(
-              imageUrl:
-                  visitor.photoPath != null && visitor.photoPath!.isNotEmpty
-                      ? '${ApiEndpoints.imageBaseUrl}/${visitor.photoPath}'
-                      : "",
-              width: 60,
-              height: 60,
-              fit: BoxFit.cover,
-              placeholder: (context, url) => Image.asset(
-                  "assets/images/default_user.png",
-                  width: 60,
-                  height: 60,
-                  fit: BoxFit.cover),
-              errorWidget: (context, url, error) => Image.asset(
-                  "assets/images/default_user.png",
-                  width: 60,
-                  height: 60,
-                  fit: BoxFit.cover),
+      child: InkWell(
+        onTap: () => _showVisitorDetails(Get.context!, visitor),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // Header with photo and basic info
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 30,
+                  backgroundColor: Colors.grey.shade200,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: CachedNetworkImage(
+                      imageUrl: visitor.photoPath != null &&
+                              visitor.photoPath!.isNotEmpty
+                          ? '${ApiEndpoints.imageBaseUrl}/${visitor.photoPath}'
+                          : "",
+                      width: 60,
+                      height: 60,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Image.asset(
+                          "assets/images/default_user.png",
+                          width: 60,
+                          height: 60,
+                          fit: BoxFit.cover),
+                      errorWidget: (context, url, error) => Image.asset(
+                          "assets/images/default_user.png",
+                          width: 60,
+                          height: 60,
+                          fit: BoxFit.cover),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        visitor.name,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "Mobile: ${visitor.mobile}",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // Visitor details
+            Row(
+              children: [
+                Expanded(
+                  child: _buildDetailChip("Status", visitor.category),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildDetailChip("Purpose", visitor.reason),
+                ),
+              ],
+            ),
+
+            // Officer information - compact display
+            // if (visitor.meetingWith != null && visitor.meetingWith! > 0) ...[
+            //   const SizedBox(height: 8),
+            //   Row(
+            //     children: [
+            //       Icon(
+            //         Icons.person_outline,
+            //         size: 16,
+            //         color: Colors.grey[600],
+            //       ),
+            //       const SizedBox(width: 6),
+            //       Text(
+            //         "Officer: ",
+            //         style: TextStyle(
+            //           fontSize: 12,
+            //           color: Colors.grey[600],
+            //           fontWeight: FontWeight.w500,
+            //         ),
+            //       ),
+            //       Text(
+            //         c.getOfficerName(visitor.meetingWith!),
+            //         style: TextStyle(
+            //           fontSize: 12,
+            //           color: Colors.blue[700],
+            //           fontWeight: FontWeight.w600,
+            //         ),
+            //       ),
+            //     ],
+            //   ),
+            // ],
+
+            // Officer information - prominently displayed
+            if (visitor.meetingWith != null && visitor.meetingWith! > 0) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.blue.shade200),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.person_outline,
+                      color: Colors.blue.shade700,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Meeting with Officer",
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.blue.shade700,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            c.getOfficerName(visitor.meetingWith!),
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.blue.shade800,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailChip(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.grey[600],
+              fontWeight: FontWeight.w500,
             ),
           ),
-        ),
-        title: Text(visitor.name,
-            style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text("${visitor.category} • ${visitor.reason}"),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Enhanced visitor details view
+  void _showVisitorDetails(BuildContext context, VisitorModel visitor) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: Colors.grey.shade200,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: CachedNetworkImage(
+                    imageUrl: visitor.photoPath != null &&
+                            visitor.photoPath!.isNotEmpty
+                        ? '${ApiEndpoints.imageBaseUrl}/${visitor.photoPath}'
+                        : "",
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                    placeholder: (context, url) => Image.asset(
+                        "assets/images/default_user.png",
+                        width: 40,
+                        height: 40,
+                        fit: BoxFit.cover),
+                    errorWidget: (context, url, error) => Image.asset(
+                        "assets/images/default_user.png",
+                        width: 40,
+                        height: 40,
+                        fit: BoxFit.cover),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  visitor.name,
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildDetailRow("Mobile", visitor.mobile),
+                _buildDetailRow("Status", visitor.category),
+                _buildDetailRow("Purpose", visitor.reason),
+                if (visitor.meetingWith != null && visitor.meetingWith! > 0)
+                  _buildDetailRow(
+                      "Meeting Officer", c.getOfficerName(visitor.meetingWith!),
+                      isHighlighted: true),
+                _buildDetailRow("Token", "#${visitor.token}"),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text("Close"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value,
+      {bool isHighlighted = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 100,
+            child: Text(
+              "$label:",
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey[700],
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: isHighlighted ? FontWeight.bold : FontWeight.normal,
+                color: isHighlighted ? Colors.blue[700] : Colors.black87,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

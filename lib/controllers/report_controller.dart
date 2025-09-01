@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:vms_new/models/report.dart';
+import 'package:vms_new/models/user_model.dart';
 
 import '../services/api_provider.dart';
 
@@ -16,15 +17,27 @@ class ReportController extends GetxController {
   var isLoading = false.obs;
   var errorMessage = "".obs;
   var isExporting = false.obs; // Add loading state for export
+  var officers = <UserModel>[].obs; // List of officers for dropdown
 
   @override
   void onInit() {
     super.onInit();
+    fetchOfficers(); // Fetch officers for dropdown
     getReports(); // <-- API call when controller initializes
   }
 
   void setFilter(ReportFilter f) {
     filter.value = f;
+  }
+
+  Future<void> fetchOfficers() async {
+    try {
+      final response = await ApiProvider.getAllUsers();
+      // Filter to get only officers (non-admin users)
+      officers.value = response.where((user) => user.role != 'admin').toList();
+    } catch (e) {
+      debugPrint('Error fetching officers: $e');
+    }
   }
 
   var lastResponse = {}.obs;
@@ -37,7 +50,7 @@ class ReportController extends GetxController {
       final res = await ApiProvider.fetchReports(
         from: filter.value.fromDate,
         to: filter.value.toDate,
-        officer: filter.value.officerId,
+        officer: filter.value.officerName,
         department: filter.value.department,
         organization: filter.value.organization,
       );
@@ -59,20 +72,21 @@ class ReportController extends GetxController {
   Future<String?> downloadReportsCsv() async {
     try {
       isExporting.value = true;
-      
+
       // Step 1: Handle permissions for Android
       if (Platform.isAndroid) {
         bool hasPermission = await _requestStoragePermissions();
         if (!hasPermission) {
           Get.snackbar(
-            "Permission Required", 
+            "Permission Required",
             "Storage permission is needed to download reports. Please grant permission in settings.",
             backgroundColor: Colors.orange,
             colorText: Colors.white,
             duration: const Duration(seconds: 5),
             mainButton: TextButton(
               onPressed: () => openAppSettings(),
-              child: const Text("Open Settings", style: TextStyle(color: Colors.white)),
+              child: const Text("Open Settings",
+                  style: TextStyle(color: Colors.white)),
             ),
           );
           return null;
@@ -83,7 +97,7 @@ class ReportController extends GetxController {
       Directory? dir = await _getDownloadDirectory();
       if (dir == null) {
         Get.snackbar(
-          "Error", 
+          "Error",
           "Could not access download directory",
           backgroundColor: Colors.red,
           colorText: Colors.white,
@@ -104,7 +118,7 @@ class ReportController extends GetxController {
 
       // Step 6: Show success message
       Get.snackbar(
-        "Export Successful", 
+        "Export Successful",
         "Reports exported to: ${file.path}",
         backgroundColor: Colors.green,
         colorText: Colors.white,
@@ -115,7 +129,7 @@ class ReportController extends GetxController {
     } catch (e) {
       debugPrint('Export error: $e');
       Get.snackbar(
-        "Export Failed", 
+        "Export Failed",
         "Failed to export CSV: ${e.toString()}",
         backgroundColor: Colors.red,
         colorText: Colors.white,
@@ -132,14 +146,14 @@ class ReportController extends GetxController {
     try {
       // Check current permission status
       PermissionStatus status = await Permission.storage.status;
-      
+
       if (status.isGranted) {
         return true;
       }
 
       // Request permission
       status = await Permission.storage.request();
-      
+
       if (status.isGranted) {
         return true;
       }
@@ -198,14 +212,14 @@ class ReportController extends GetxController {
 class ReportFilter {
   final String? fromDate;
   final String? toDate;
-  final String? officerId;
+  final String? officerName;
   final String? department;
   final String? organization;
 
   ReportFilter({
     this.fromDate,
     this.toDate,
-    this.officerId,
+    this.officerName,
     this.department,
     this.organization,
   });

@@ -1,4 +1,3 @@
- 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../controllers/reception_controller.dart';
@@ -63,7 +62,8 @@ class ReceptionDashboard extends StatelessWidget {
 
                       return DropdownButtonFormField<int>(
                         isExpanded: true,
-                        value: c.officerId.value == 0 ? null : c.officerId.value,
+                        value:
+                            c.officerId.value == 0 ? null : c.officerId.value,
                         items: availableUsers.isNotEmpty
                             ? availableUsers
                                 .map((o) => DropdownMenuItem(
@@ -72,7 +72,8 @@ class ReceptionDashboard extends StatelessWidget {
                                         children: [
                                           CircleAvatar(
                                             radius: 14,
-                                            backgroundColor: Colors.blue.shade100,
+                                            backgroundColor:
+                                                Colors.blue.shade100,
                                             child: Text(
                                               o.name.isNotEmpty
                                                   ? o.name[0].toUpperCase()
@@ -183,8 +184,10 @@ class ReceptionDashboard extends StatelessWidget {
                   }
 
                   // Find current officer's token data
-                  final currentOfficer = c.dashboardData.value!.data.officerTokens
-                      .where((officer) => officer.officerId == c.officerId.value)
+                  final currentOfficer = c
+                      .dashboardData.value!.data.officerTokens
+                      .where(
+                          (officer) => officer.officerId == c.officerId.value)
                       .firstOrNull;
 
                   return Container(
@@ -194,7 +197,8 @@ class ReceptionDashboard extends StatelessWidget {
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 20, horizontal: 12),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -296,28 +300,28 @@ class ReceptionDashboard extends StatelessWidget {
                         //     minimumSize: const Size.fromHeight(45),
                         //   ),
                         // ),
-                                              ElevatedButton.icon(
-                        onPressed: () async {
-                          final delay = int.tryParse(delayCtrl.text) ?? 0;
+                        ElevatedButton.icon(
+                          onPressed: () async {
+                            final delay = int.tryParse(delayCtrl.text) ?? 0;
 
-                          // Call API; message can be optional (auto-composed in controller)
-                          await c.triggerQueueDelay(
-                            criteria: "all",
-                            delayMinutes: delay,
-                            message: msgCtrl.text,
-                          );
+                            // Call API; message can be optional (auto-composed in controller)
+                            await c.triggerQueueDelay(
+                              criteria: "all",
+                              delayMinutes: delay,
+                              message: msgCtrl.text,
+                            );
 
-                          // Clear inputs and dismiss keyboard
-                          delayCtrl.clear();
-                          msgCtrl.clear();
-                          FocusScope.of(context).unfocus();
-                        },
-                        icon: const Icon(Icons.schedule),
-                        label: const Text("Apply Queue Delay"),
-                        style: ElevatedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(45),
+                            // Clear inputs and dismiss keyboard
+                            delayCtrl.clear();
+                            msgCtrl.clear();
+                            FocusScope.of(context).unfocus();
+                          },
+                          icon: const Icon(Icons.schedule),
+                          label: const Text("Apply Queue Delay"),
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(45),
+                          ),
                         ),
-                      ),
                       ],
                     ),
                   ),
@@ -334,12 +338,14 @@ class ReceptionDashboard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           FloatingActionButton.extended(
+            heroTag: "checkin_button",
             onPressed: () => c.checkInVisitor(),
             label: const Text("Check In"),
             icon: const Icon(Icons.login),
           ),
           const SizedBox(height: 16),
           FloatingActionButton.extended(
+            heroTag: "visitors_button",
             onPressed: () => c.gotoVisitor(),
             label: const Text("View Visitors"),
             icon: const Icon(Icons.people_alt_outlined),
@@ -349,7 +355,8 @@ class ReceptionDashboard extends StatelessWidget {
     );
   }
 
-  Widget _buildCountCard(String title, String count, Color color, IconData icon) {
+  Widget _buildCountCard(
+      String title, String count, Color color, IconData icon) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(

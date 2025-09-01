@@ -132,12 +132,24 @@ class CheckinController extends GetxController {
     if (purposeCtrl.text.trim().isEmpty)
       errorPurpose.value = "Purpose required";
 
+    // Photo validation
+    if (photo.value == null) {
+      errorPhoto.value = "Photo is required";
+    }
+
+    // ID validation
+    if (idProof.value == null) {
+      errorId.value = "ID proof is required";
+    }
+
     // If any error exists, stop submission
     if (errorName.isNotEmpty ||
         errorMobile.isNotEmpty ||
         errorVisitorType.isNotEmpty ||
         errorOfficer.isNotEmpty ||
-        errorPurpose.isNotEmpty) return;
+        errorPurpose.isNotEmpty ||
+        errorPhoto.isNotEmpty ||
+        errorId.isNotEmpty) return;
 
     try {
       isLoading.value = true;

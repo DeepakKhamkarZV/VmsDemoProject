@@ -46,6 +46,7 @@ class VisitorModel {
   final String reason; // map from purpose
   final String photoPath; // map from photo
   final int token; // use id or token logic
+  final int? meetingWith; // officer ID for meeting
 
   VisitorModel({
     required this.id,
@@ -55,6 +56,7 @@ class VisitorModel {
     required this.reason,
     required this.photoPath,
     required this.token,
+    this.meetingWith,
   });
 
   Map<String, dynamic> toJson() => {
@@ -65,6 +67,7 @@ class VisitorModel {
         "reason": reason,
         "photoPath": photoPath,
         "token": token,
+        "meetingWith": meetingWith,
       };
 
   factory VisitorModel.fromJson(Map<String, dynamic> json) => VisitorModel(
@@ -75,5 +78,6 @@ class VisitorModel {
         reason: json['purpose'] ?? '', // mapping API purpose
         photoPath: json['photo'] ?? '',
         token: json['id'] ?? 0, // using id as token
+        meetingWith: json['meeting_with'] ?? json['officer_id'],
       );
 }

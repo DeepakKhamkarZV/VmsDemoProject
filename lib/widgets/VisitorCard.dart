@@ -220,12 +220,43 @@ class VisitorCardScreen extends StatelessWidget {
               const SizedBox(height: 12),
 
               // 🔹 Visitor Info
-              Text(visitor.name,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: isVip ? Colors.deepOrange : Colors.black,
-                  )),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(visitor.name,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: isVip ? Colors.deepOrange : Colors.black,
+                        )),
+                  ),
+                  // 🔹 Token Number Display
+                  if (visitor.queueNumber != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.blue.shade600,
+                        borderRadius: BorderRadius.circular(8),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.blue.withOpacity(0.3),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        "Token #${visitor.queueNumber}",
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
               const SizedBox(height: 4),
               Text("Mobile: ${visitor.mobile}"),
               Text("Org: ${visitor.organization}"),

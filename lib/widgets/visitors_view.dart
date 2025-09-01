@@ -52,7 +52,9 @@ import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:cached_network_image/cached_network_image.dart';
 import '../models/reception_visitors_model.dart' as reception;
+import '../services/api_endpoints.dart';
 
 class VisitorViewScreen extends StatelessWidget {
   final reception.VisitorModel visitor;
@@ -73,48 +75,115 @@ class VisitorViewScreen extends StatelessWidget {
 
     pdf.addPage(
       pw.Page(
-        pageFormat: PdfPageFormat.roll57, // small receipt size
+        pageFormat: PdfPageFormat.roll57, // 3" (76mm) standard receipt width
         build: (pw.Context context) {
           return pw.Container(
-            padding: const pw.EdgeInsets.all(8),
+            padding: const pw.EdgeInsets.all(4),
             child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.center,
+              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
               children: [
-                pw.Text("🎟 VISITOR TOKEN 🎟",
-                    style: pw.TextStyle(
-                        fontSize: 16, fontWeight: pw.FontWeight.bold)),
-                pw.Divider(),
-                pw.Text("Token #: ${visitor.queueNumber ?? 'N/A'}",
-                    style: pw.TextStyle(
-                        fontSize: 18, fontWeight: pw.FontWeight.bold)),
-                pw.SizedBox(height: 8),
-                pw.Text("👤 Name: ${visitor.name}",
-                    style: pw.TextStyle(fontSize: 12)),
-                pw.Text("📱 Mobile: ${visitor.mobile}",
-                    style: pw.TextStyle(fontSize: 12)),
-                pw.Text("🏢 Organization: ${visitor.organization}",
-                    style: pw.TextStyle(fontSize: 12)),
-                pw.Text("🎯 Purpose: ${visitor.purpose}",
-                    style: pw.TextStyle(fontSize: 12)),
-                pw.Text("📧 Email: ${visitor.email}",
-                    style: pw.TextStyle(fontSize: 12)),
-                pw.SizedBox(height: 8),
-                pw.Text("📌 Status: ${visitor.status.toUpperCase()}",
-                    style: pw.TextStyle(
-                        color: PdfColors.green,
-                        fontSize: 12,
-                        fontWeight: pw.FontWeight.bold)),
+                // Receipt Header
+                pw.Text(
+                  "VISITOR MANAGEMENT",
+                  style: pw.TextStyle(
+                    fontSize: 12,
+                    fontWeight: pw.FontWeight.bold,
+                    color: PdfColors.black,
+                  ),
+                  textAlign: pw.TextAlign.center,
+                ),
+
+                pw.Text(
+                  "Token Receipt",
+                  style: pw.TextStyle(
+                    fontSize: 10,
+                    fontWeight: pw.FontWeight.bold,
+                    color: PdfColors.black,
+                  ),
+                  textAlign: pw.TextAlign.center,
+                ),
+
+                pw.Divider(color: PdfColors.black, thickness: 1),
+                pw.SizedBox(height: 6),
+
+                // Token Number - Large and prominent
+                pw.Text(
+                  "TOKEN #${visitor.queueNumber ?? 'N/A'}",
+                  style: pw.TextStyle(
+                    fontSize: 16,
+                    fontWeight: pw.FontWeight.bold,
+                    color: PdfColors.black,
+                  ),
+                  textAlign: pw.TextAlign.center,
+                ),
+
+                pw.SizedBox(height: 6),
+                pw.Divider(color: PdfColors.black, thickness: 0.5),
+                pw.SizedBox(height: 6),
+
+                // Visitor Information - Full width format
+                _buildReceiptRow("Name", visitor.name, isBold: true),
+                _buildReceiptRow("Mobile", visitor.mobile),
+                _buildReceiptRow("Email", visitor.email),
+                _buildReceiptRow("Org", visitor.organization),
+                _buildReceiptRow("Purpose", visitor.purpose),
+
+                pw.SizedBox(height: 6),
+                pw.Divider(color: PdfColors.black, thickness: 0.5),
+                pw.SizedBox(height: 6),
+
+                // Status
+                pw.Text(
+                  "Status: ${visitor.status.toUpperCase()}",
+                  style: pw.TextStyle(
+                    fontSize: 10,
+                    fontWeight: pw.FontWeight.bold,
+                    color: PdfColors.black,
+                  ),
+                  textAlign: pw.TextAlign.center,
+                ),
+
+                // Additional information
                 if (visitor.checkInTime != null)
-                  pw.Text("⏰ Check-in: ${visitor.checkInTime}",
-                      style: pw.TextStyle(fontSize: 10)),
+                  _buildReceiptRow("Check-in", visitor.checkInTime!),
                 if (visitor.queueStatus != null)
-                  pw.Text("🔄 Queue Status: ${visitor.queueStatus}",
-                      style: pw.TextStyle(fontSize: 10)),
-                pw.Divider(),
-                pw.Text("✅ Thank you for visiting!",
-                    style: pw.TextStyle(fontSize: 10)),
-                pw.Text("Please wait for your turn.",
-                    style: pw.TextStyle(fontSize: 9)),
+                  _buildReceiptRow("Queue", visitor.queueStatus!),
+
+                pw.SizedBox(height: 6),
+                pw.Divider(color: PdfColors.black, thickness: 0.5),
+                pw.SizedBox(height: 6),
+
+                // Footer
+                pw.Text(
+                  "Thank you for visiting!",
+                  style: pw.TextStyle(
+                    fontSize: 9,
+                    fontWeight: pw.FontWeight.bold,
+                    color: PdfColors.black,
+                  ),
+                  textAlign: pw.TextAlign.center,
+                ),
+                pw.Text(
+                  "Please wait for your turn.",
+                  style: pw.TextStyle(
+                    fontSize: 8,
+                    color: PdfColors.black,
+                  ),
+                  textAlign: pw.TextAlign.center,
+                ),
+
+                pw.SizedBox(height: 6),
+                pw.Divider(color: PdfColors.black, thickness: 1),
+
+                // Date and time
+                pw.Text(
+                  "Generated: ${DateTime.now().toString().substring(0, 19)}",
+                  style: pw.TextStyle(
+                    fontSize: 7,
+                    color: PdfColors.black,
+                  ),
+                  textAlign: pw.TextAlign.center,
+                ),
               ],
             ),
           );
@@ -124,6 +193,40 @@ class VisitorViewScreen extends StatelessWidget {
 
     await Printing.layoutPdf(
       onLayout: (PdfPageFormat format) async => pdf.save(),
+    );
+  }
+
+  // Helper method to create receipt-style rows
+  pw.Widget _buildReceiptRow(String label, String value,
+      {bool isBold = false}) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 1),
+      child: pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.SizedBox(
+            width: 60,
+            child: pw.Text(
+              "$label:",
+              style: pw.TextStyle(
+                fontSize: 9,
+                fontWeight: pw.FontWeight.bold,
+                color: PdfColors.black,
+              ),
+            ),
+          ),
+          pw.Expanded(
+            child: pw.Text(
+              value.isNotEmpty ? value : 'N/A',
+              style: pw.TextStyle(
+                fontSize: 9,
+                fontWeight: isBold ? pw.FontWeight.bold : pw.FontWeight.normal,
+                color: PdfColors.black,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -143,9 +246,35 @@ class VisitorViewScreen extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 28,
-                  backgroundImage: visitor.photo != null
-                      ? NetworkImage(visitor.photo!)
-                      : const AssetImage("assets/images/default_user.png") as ImageProvider,
+                  backgroundColor: Colors.grey.shade200,
+                  child: ClipOval(
+                    child: visitor.photo != null
+                        ? CachedNetworkImage(
+                            imageUrl:
+                                '${ApiEndpoints.imageBaseUrl}/${visitor.photo}',
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.cover,
+                            placeholder: (context, url) => Image.asset(
+                              "assets/images/default_user.png",
+                              width: 56,
+                              height: 56,
+                              fit: BoxFit.cover,
+                            ),
+                            errorWidget: (context, url, error) => Image.asset(
+                              "assets/images/default_user.png",
+                              width: 56,
+                              height: 56,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                        : Image.asset(
+                            "assets/images/default_user.png",
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.cover,
+                          ),
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -166,7 +295,6 @@ class VisitorViewScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-           
               ],
             ),
 
@@ -177,9 +305,11 @@ class VisitorViewScreen extends StatelessWidget {
             _buildDetailRow(Icons.email, "Email", visitor.email),
             _buildDetailRow(Icons.work, "Purpose", visitor.purpose),
             if (visitor.checkInTime != null)
-              _buildDetailRow(Icons.access_time, "Check-in", visitor.checkInTime!),
+              _buildDetailRow(
+                  Icons.access_time, "Check-in", visitor.checkInTime!),
             if (visitor.queueStatus != null)
-              _buildDetailRow(Icons.queue, "Queue Status", visitor.queueStatus!),
+              _buildDetailRow(
+                  Icons.queue, "Queue Status", visitor.queueStatus!),
 
             const SizedBox(height: 12),
 
@@ -187,7 +317,8 @@ class VisitorViewScreen extends StatelessWidget {
             if (visitor.status == "approved" && visitor.queueNumber != null)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                       colors: [Colors.blue.shade400, Colors.indigo.shade600]),
@@ -232,8 +363,6 @@ class VisitorViewScreen extends StatelessWidget {
                   ],
                 ),
               ),
- 
-          
           ],
         ),
       ),

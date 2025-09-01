@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:vms_new/models/dashboard_summary.dart';
 import '../models/staff_model.dart';
 import '../models/visitor_model.dart';
+import '../models/user_model.dart';
 import '../services/api_provider.dart';
 import '../services/notification_service.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -21,6 +22,7 @@ class AdminDashboardController extends GetxController {
     fetchTodaysVisitors();
     fetchPendingVisitors();
     fetchDashboardSummary();
+    fetchOfficers();
   }
 
   var dashboardSummary = Rxn<DashboardSummary>();
@@ -29,6 +31,7 @@ class AdminDashboardController extends GetxController {
   var visitors = <VisitorModel>[].obs;
   var errorMessage = ''.obs;
   var pendingVisitors = <VisitorModel>[].obs;
+  var officers = <UserModel>[].obs;
   final ApiProvider _apiProvider = ApiProvider();
 
   Future<void> handleLogout() async {
@@ -83,6 +86,25 @@ class AdminDashboardController extends GetxController {
       dashboardError.value = e.toString();
     } finally {
       isDashboardLoading.value = false;
+    }
+  }
+
+  Future<void> fetchOfficers() async {
+    try {
+      final response = await ApiProvider.getAllUsers();
+      // Filter to get only officers (non-admin users)
+      officers.value = response.where((user) => user.role != 'admin').toList();
+    } catch (e) {
+      debugPrint('Error fetching officers: $e');
+    }
+  }
+
+  String getOfficerName(int officerId) {
+    try {
+      final officer = officers.firstWhere((officer) => officer.id == officerId);
+      return officer.name;
+    } catch (e) {
+      return 'Officer #$officerId';
     }
   }
 

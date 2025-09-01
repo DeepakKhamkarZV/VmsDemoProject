@@ -24,7 +24,7 @@ class ReportsPage extends StatelessWidget {
 
     final fromCtrl = TextEditingController();
     final toCtrl = TextEditingController();
-    final officerCtrl = TextEditingController();
+    int? selectedOfficerId; // Changed to int
     final deptCtrl = TextEditingController();
     final orgCtrl = TextEditingController();
 
@@ -78,13 +78,59 @@ class ReportsPage extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  SizedBox(
-                    width: 150,
-                    child: CustomTextField(
-                      label: 'Officer ID',
-                      controller: officerCtrl,
-                      hintKey: 'Officer ID',
-                    ),
+                  Container(
+                    width: 200,
+                    child: Obx(() {
+                      if (c.officers.isEmpty) {
+                        return const Padding(
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          child: Text('Loading...'),
+                        );
+                      }
+
+                      return DropdownButtonFormField<int>(
+                        value: selectedOfficerId,
+                        isDense: true,
+                        items: c.officers.map((officer) {
+                          return DropdownMenuItem<int>(
+                            value: officer.id,
+                            child: Text(officer.name),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          selectedOfficerId = value;
+                          debugPrint('selectedOfficerId: $selectedOfficerId');
+                        },
+                        decoration: InputDecoration(
+                          hintText: 'Select Officer',
+                          // isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical:
+                                0, // 👈 important: no extra height for hint
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            borderSide: const BorderSide(color: Colors.black),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            borderSide: const BorderSide(color: Colors.black),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            borderSide:
+                                const BorderSide(color: Colors.black, width: 1),
+                          ),
+                        ),
+                        hint: const Text(
+                          // 👈 use `hint` here instead of `hintText`
+                          'Select Officer',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      );
+                    }),
                   ),
                   const SizedBox(width: 12),
                   SizedBox(
@@ -110,6 +156,12 @@ class ReportsPage extends StatelessWidget {
             const SizedBox(height: 16),
             Row(
               children: [
+                // IconButton(
+                //   onPressed: () => c.fetchOfficers(),
+                //   icon: const Icon(Icons.refresh),
+                //   tooltip: 'Refresh Officers',
+                // ),
+                // const SizedBox(width: 8),
                 ElevatedButton.icon(
                   onPressed: () {
                     c.setFilter(ReportFilter(
@@ -119,9 +171,7 @@ class ReportsPage extends StatelessWidget {
                       toDate: toCtrl.text.trim().isEmpty
                           ? null
                           : toCtrl.text.trim(),
-                      officerId: officerCtrl.text.trim().isEmpty
-                          ? null
-                          : officerCtrl.text.trim(),
+                      officerName: selectedOfficerId.toString(),
                       department: deptCtrl.text.trim().isEmpty
                           ? null
                           : deptCtrl.text.trim(),
@@ -135,27 +185,40 @@ class ReportsPage extends StatelessWidget {
                   label: const Text('Apply'),
                 ),
                 const SizedBox(width: 12),
-                
-                // ... existing code ...
-
+                ElevatedButton.icon(
+                  onPressed: () {
+                    // Clear all filters
+                    fromCtrl.clear();
+                    toCtrl.clear();
+                    selectedOfficerId = null;
+                    deptCtrl.clear();
+                    orgCtrl.clear();
+                    c.setFilter(ReportFilter());
+                    c.getReports();
+                  },
+                  icon: const Icon(Icons.clear),
+                  label: const Text('Clear'),
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.grey),
+                ),
+                const SizedBox(width: 12),
                 ElevatedButton.icon(
                   onPressed: () async {
                     // Show loading indicator
-                    Get.dialog(
-                      const Center(
-                        child: CircularProgressIndicator(),
-                      ),
-                      barrierDismissible: false,
-                    );
-                    
+                    // Get.dialog(
+                    //   const Center(
+                    //     child: CircularProgressIndicator(),
+                    //   ),
+                    //   barrierDismissible: false,
+                    // );
+
                     final filePath = await c.downloadReportsCsv();
-                    
+
                     // Close loading dialog
-                    Get.back();
-                    
+                    // Get.back();
+
                     if (filePath != null) {
                       Get.snackbar(
-                        'Export Complete', 
+                        'Export Complete',
                         'Reports downloaded successfully!',
                         backgroundColor: Colors.green,
                         colorText: Colors.white,
@@ -170,29 +233,9 @@ class ReportsPage extends StatelessWidget {
                     'Export CSV',
                     style: TextStyle(color: Colors.white),
                   ),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                  style:
+                      ElevatedButton.styleFrom(backgroundColor: Colors.green),
                 ),
-
-// ... existing code ...
-                
-                // ElevatedButton.icon(
-                //   onPressed: () async {
-                //     final url = await c.downloadReportsCsv();
-                //     // if (url != null) {
-                //     //   Get.snackbar('Export', 'Download ready: $url');
-                //     // }
-                //   },
-                //   icon: const Icon(
-                //     Icons.download,
-                //     color: Colors.white,
-                //   ),
-                //   label: const Text(
-                //     'Export CSV',
-                //     style: TextStyle(color: Colors.white),
-                //   ),
-                //   style:
-                //       ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                // ),
               ],
             ),
             const SizedBox(height: 16),

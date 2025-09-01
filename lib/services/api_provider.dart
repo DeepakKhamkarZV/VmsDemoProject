@@ -442,7 +442,7 @@ class ApiProvider {
 
     final uri = Uri.parse("${ApiEndpoints.baseUrl}/reports")
         .replace(queryParameters: queryParams);
-
+    print('uri---$uri');
     final response = await http.get(uri, headers: {
       "Authorization": "Bearer ${token}",
     });
@@ -657,15 +657,17 @@ class ApiProvider {
     }
   }
 
-  static Future<reception.ReceptionVisitorsModel?> getRecVisitors({int? officerId}) async {
+  static Future<reception.ReceptionVisitorsModel?> getRecVisitors(
+      {int? officerId}) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString("token");
-    
+
     // Use the provided officerId or get from SharedPreferences
     int selectedOfficerId = officerId ?? prefs.getInt('selectedOfficerId') ?? 1;
-    
-    final url = Uri.parse("${ApiEndpoints.baseUrl}/reception/visitors?officer_id=$selectedOfficerId");
-print('url---$url');
+
+    final url = Uri.parse(
+        "${ApiEndpoints.baseUrl}/reception/visitors?officer_id=$selectedOfficerId");
+    print('url---$url');
     final response = await http.get(
       url,
       headers: {
@@ -679,10 +681,8 @@ print('url---$url');
       debugPrint('reception visitors data: $data');
       return reception.ReceptionVisitorsModel.fromJson(data);
     } else {
-      throw Exception("Failed to load reception visitors: ${response.statusCode}");
+      throw Exception(
+          "Failed to load reception visitors: ${response.statusCode}");
     }
   }
-
-
-
 }
