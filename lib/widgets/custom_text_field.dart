@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../res/colors.dart';
 
 class CustomTextField extends StatelessWidget {
   final String hintKey;
@@ -37,12 +38,20 @@ class CustomTextField extends StatelessWidget {
                 : null,
             hintText: hintKey.tr,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: AppColors.white,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
-              borderSide: BorderSide(color: Colors.grey.shade300),
+              borderSide: BorderSide(color: AppColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: BorderSide(color: AppColors.primary, width: 2),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: BorderSide(color: AppColors.border),
             ),
           ),
         ),
@@ -51,7 +60,7 @@ class CustomTextField extends StatelessWidget {
             padding: const EdgeInsets.only(top: 4, left: 8),
             child: Text(
               errorText!.tr,
-              style: const TextStyle(color: Colors.red, fontSize: 12),
+              style: TextStyle(color: AppColors.danger, fontSize: 12),
             ),
           ),
       ],

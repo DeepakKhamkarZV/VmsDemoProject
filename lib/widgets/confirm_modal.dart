@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../res/colors.dart';
 
 Future<bool?> showConfirmModal({
   required BuildContext context,
@@ -13,20 +14,32 @@ Future<bool?> showConfirmModal({
     builder: (context) {
       return AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(titleKey.tr,
-            style: const TextStyle(fontWeight: FontWeight.bold)),
-        content: Text(messageKey.tr),
+        title: Text(
+          titleKey.tr,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppColors.text,
+          ),
+        ),
+        content: Text(
+          messageKey.tr,
+          style: TextStyle(color: AppColors.textSecondary),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(cancelKey.tr),
+            child: Text(
+              cancelKey.tr,
+              style: TextStyle(color: AppColors.subtext),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12)),
-              backgroundColor: Colors.red,
+              backgroundColor: AppColors.danger,
+              foregroundColor: AppColors.white,
             ),
             child: Text(confirmKey.tr),
           ),

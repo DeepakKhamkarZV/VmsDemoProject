@@ -1,61 +1,9 @@
-// import 'package:flutter/material.dart';
-// import 'package:get/get.dart';
-// import 'bindings/app_binding.dart';
-// import 'routes/app_pages.dart';
-// // import 'routes/app_routes.dart';
-
-// void main() async {
-//   WidgetsFlutterBinding.ensureInitialized();
-//   await AppBinding().dependencies(); // Ensure SharedPreferences ready
-//   runApp(const VmsApp());
-// }
-
-// class VmsApp extends StatelessWidget {
-//   const VmsApp({super.key});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return GetMaterialApp(
-//       title: "Visitor Management System",
-//       debugShowCheckedModeBanner: false,
-//       initialBinding: AppBinding(),
-//       // translations: AppTranslations(),
-//       locale: const Locale('en', 'US'),
-//       fallbackLocale: const Locale('en', 'US'),
-//       theme: ThemeData(
-//         useMaterial3: true,
-//         colorScheme: ColorScheme.fromSeed(
-//           seedColor: Colors.blue,
-//           secondary: Colors.orange,
-//         ),
-//         appBarTheme: const AppBarTheme(
-//           centerTitle: true,
-//         ),
-//       ),
-//       initialRoute: Routes.LOGIN,
-//       getPages: AppPages.pages,
-//     );
-//   }
-// }
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'bindings/app_binding.dart';
 import 'routes/app_pages.dart';
-
-// void main() async {
-//   WidgetsFlutterBinding.ensureInitialized();
-//   await AppBinding().dependencies(); // Ensure SharedPreferences ready
-
-//   // ✅ Check token before running app
-//   final prefs = await SharedPreferences.getInstance();
-//   final token = prefs.getString('token');
-
-//   runApp(VmsApp(
-//       initialRoute: token != null ? Routes.ADMIN_DASHBOARD : Routes.LOGIN));
-// }
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

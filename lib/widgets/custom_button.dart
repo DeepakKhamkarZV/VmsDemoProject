@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../res/colors.dart';
 
 class CustomButton extends StatelessWidget {
   final String textKey;
@@ -24,8 +25,10 @@ class CustomButton extends StatelessWidget {
         duration: const Duration(milliseconds: 120),
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: isPrimary ? Colors.blue : Colors.grey[300],
-            foregroundColor: isPrimary ? Colors.white : Colors.black87,
+            backgroundColor:
+                isPrimary ? AppColors.primary : AppColors.bgTertiary,
+            foregroundColor:
+                isPrimary ? AppColors.white : AppColors.textSecondary,
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20), // 2xl rounded
@@ -34,12 +37,12 @@ class CustomButton extends StatelessWidget {
           ),
           onPressed: isLoading ? null : onPressed,
           child: isLoading
-              ? const SizedBox(
+              ? SizedBox(
                   height: 20,
                   width: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
                   ),
                 )
               : Text(

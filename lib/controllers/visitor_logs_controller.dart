@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/visit_log_model.dart';
+import '../models/user_model.dart';
 import '../services/api_provider.dart';
 
 class VisitorLogsController extends GetxController {
   var logs = <VisitLogModel>[].obs;
   var filteredLogs = <VisitLogModel>[].obs;
   var isLoading = false.obs;
+  var officers = <UserModel>[].obs;
 
   // filters
   DateTimeRange? dateRange;
@@ -21,6 +23,7 @@ class VisitorLogsController extends GetxController {
   void onInit() {
     super.onInit();
     fetchLogs();
+    fetchOfficers();
   }
 
   Future<void> fetchLogs() async {
@@ -29,6 +32,16 @@ class VisitorLogsController extends GetxController {
     logs.assignAll(result);
     applyFilters();
     isLoading.value = false;
+  }
+
+  Future<void> fetchOfficers() async {
+    try {
+      final response = await ApiProvider.getAllUsers();
+      // Filter to get only officers (non-admin users)
+      officers.value = response.where((user) => user.role != 'admin').toList();
+    } catch (e) {
+      debugPrint('Error fetching officers: $e');
+    }
   }
 
   void applyFilters() {
@@ -60,6 +73,32 @@ class VisitorLogsController extends GetxController {
     final end =
         (start + pageSize) > temp.length ? temp.length : (start + pageSize);
     filteredLogs.assignAll(temp.sublist(start, end));
+  }
+
+  void setOfficerFilter(String? officerId) {
+    officerFilter = officerId;
+    currentPage.value = 1; // Reset to first page when filter changes
+    applyFilters();
+  }
+
+  void setStatusFilter(String? status) {
+    statusFilter = status;
+    currentPage.value = 1; // Reset to first page when filter changes
+    applyFilters();
+  }
+
+  void setDateRange(DateTimeRange? range) {
+    dateRange = range;
+    currentPage.value = 1; // Reset to first page when filter changes
+    applyFilters();
+  }
+
+  void clearFilters() {
+    dateRange = null;
+    officerFilter = null;
+    statusFilter = null;
+    currentPage.value = 1;
+    applyFilters();
   }
 
   void nextPage() {

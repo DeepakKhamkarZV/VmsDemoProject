@@ -12,6 +12,8 @@ import '../screens/dashboard/officer/officer_dashboard.dart';
 import '../screens/dashboard/reception/reception_dashboard.dart';
 import '../screens/dashboard/reception/view_visitors.dart';
 import '../screens/settings/system_settings_page.dart';
+import '../filter_screen.dart';
+import '../screens/visitors/visitor_logs_page.dart';
 
 part 'app_routes.dart';
 
@@ -26,11 +28,7 @@ class AppPages {
     GetPage(name: Routes.USERS, page: () => UserManagementPage()),
     GetPage(name: Routes.SETTINGS, page: () => const SystemSettingsPage()),
     GetPage(name: Routes.REPORTS, page: () => ReportsPage()),
-    GetPage(
-        name: Routes.REPORTS,
-        page: () => QrCheckinPage(
-              qrData: '',
-            )),
+    GetPage(name: Routes.QR_CHECKIN, page: () => QrCheckinPage(qrData: '')),
     GetPage(name: Routes.VISITOR_CHECKIN, page: () => VisitorCheckInPage()),
     GetPage(name: Routes.VISITOR_DASHBOARD, page: () => VisitorDashboard()),
     GetPage(name: Routes.VIEW_VISITORS, page: () => VisitorDashboard()),
@@ -38,6 +36,8 @@ class AppPages {
       name: Routes.USER_LOGS,
       page: () => const UserLogPage(),
     ),
+    GetPage(name: Routes.FILTER_SCREEN, page: () => const FilterScreen()),
+    GetPage(name: Routes.VISITOR_LOGS, page: () => const VisitorLogsPage()),
     // GetPage(name: Routes.VISITORS, page: () => VisitorsListPage()),
     // GetPage(name: Routes.PROFILE, page: () => ProfilePage()),
     // GetPage(name: Routes.ADMIN_REPORTS, page: () => AdminReportsPage()),
